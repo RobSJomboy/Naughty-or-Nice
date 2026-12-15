@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Naughty or Nice · Control</title>
+<link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Covered+By+Your+Grace&family=Barlow+Semi+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#2b2522;--paper:#f6edd9;--card:#fffaf0;--line:#d9c9a8;--red:#ab2025;--green:#1f5c3d;--dim:#75685c}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:600 16px/1.35 'Barlow Semi Condensed',sans-serif}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:2px solid var(--ink);background:var(--card);border-radius:5px;padding:8px 13px}
+button:hover{background:#fff}button:focus-visible,input:focus-visible{outline:3px solid #3a78b5;outline-offset:2px}
+button:disabled{opacity:.4;cursor:default}
+header{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:14px 22px;border-bottom:6px double var(--red)}
+h1{margin:0 auto 0 0;font:400 25px/1 'Alfa Slab One',serif;color:var(--red)}h1 i{font-style:normal;color:var(--green)}
+#status{font-size:14px;color:var(--dim)}#status.bad{color:var(--red)}#status.ok{color:var(--green)}
+.air[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}
+main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:22px;padding:20px 22px;max-width:1700px;margin:auto}
+@media(max-width:1150px){main{grid-template-columns:1fr}}
+.up{display:flex;flex-wrap:wrap;gap:12px;align-items:center;background:var(--card);border:2px solid var(--ink);border-radius:6px;padding:12px;min-height:96px}
+.up img{width:70px;height:64px;object-fit:contain}.up .nm{flex:1 1 130px;font:400 40px/1 'Covered By Your Grace',cursive}.up .nm small{display:block;font:500 14px/1.3 'Barlow Semi Condensed';color:var(--dim)}
+.v{font:400 19px/1 'Alfa Slab One',serif;color:#fff;padding:15px 16px}.v small{display:block;font:600 12px/1 'Barlow Semi Condensed';margin-top:5px;opacity:.85}
+.v.naughty{background:var(--red);border-color:var(--red)}.v.nice{background:var(--green);border-color:var(--green)}.v:hover{filter:brightness(1.15)}
+.teams{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px 14px;margin-top:18px}
+.teams h3,.lists h3{margin:0 0 6px;font-size:14px;color:var(--dim)}
+.t{display:flex;align-items:center;gap:8px;width:100%;margin-bottom:5px;padding:5px 8px;border:1.5px solid var(--line);text-align:left}
+.t img{width:28px;height:28px;object-fit:contain}.t span{flex:1}.t em{font-style:normal;font-size:12px;color:#fff;border-radius:3px;padding:1px 6px}
+.t.nice em{background:var(--green)}.t.naughty em{background:var(--red)}.t.cur{border:2px solid var(--ink);background:#f7d98a}
+.mon{position:relative;width:100%;aspect-ratio:16/9;background:#4d5b63;border:2px solid var(--ink);overflow:hidden}
+.mon iframe{position:absolute;inset:0;width:100%;height:100%;border:0;pointer-events:none}
+.mon .bar{position:absolute;left:0;right:0;top:91.67%;height:7.4%;background:#173a5e;color:#f6f1e5;display:flex;align-items:center;padding-left:2%;font-size:13px}
+.set{display:flex;gap:10px 20px;flex-wrap:wrap;align-items:center;margin:12px 0 16px}.set label{display:flex;gap:8px;align-items:center}
+.set input[type=number]{width:64px;padding:4px 6px;border:1.5px solid var(--line);border-radius:4px;background:var(--card)}
+.url{display:grid;grid-template-columns:70px 1fr auto;gap:10px;align-items:center;margin-bottom:8px}.url input{width:100%;padding:8px;border:1.5px solid var(--line);border-radius:4px;background:var(--card);font-weight:500}
+.lists{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:18px}.lists h3{font:400 18px/1 'Alfa Slab One';text-transform:uppercase}
+.li{display:flex;gap:6px;align-items:center;border-bottom:1.5px solid var(--line);padding:3px 0}.li span{flex:1}.li button{padding:2px 8px;border-width:1.5px;font-size:13px}
+.none{color:var(--dim);font-weight:500}
+</style>
+</head>
+<body>
+<header><h1>Naughty <i>or</i> Nice</h1><span id="status" role="status">not sent yet</span>
+  <button class="air" id="bShow">Show graphic</button><button class="air" id="bTick">Show ticker</button><button id="bUndo">Undo</button><button id="bClear">Clear lists</button></header>
+<main>
+  <section>
+    <div class="up" id="up"></div>
+    <div class="teams" id="teams"></div>
+  </section>
+  <section>
+    <div class="mon"><div class="bar">show title bar</div><iframe id="f1" title="Graphic preview" src="graphic.html?preview=1"></iframe><iframe id="f2" title="Ticker preview" src="ticker.html?preview=1"></iframe></div>
+    <div class="set">
+      <label>Ticker speed <input id="speed" type="range" min="30" max="180" step="10"><span id="spv"></span></label>
+      <label><input id="full" type="checkbox"> Run ticker full width over the graphic</label>
+      <label>Ticker up/down <input id="nudge" type="number" step="2"></label>
+    </div>
+    <div class="url"><b>Graphic</b><input id="u1" readonly aria-label="Graphic URL"><button data-copy="u1">Copy</button></div>
+    <div class="url"><b>Ticker</b><input id="u2" readonly aria-label="Ticker URL"><button data-copy="u2">Copy</button></div>
+    <div class="lists" id="lists"></div>
+  </section>
+</main>
+<script src="knit.js"></script><script src="nn.js"></script>
+<script>
+const $ = id => document.getElementById(id), q = new URLSearchParams(location.search), room = q.get('room') || NN.ROOM, KEY = 'nn-state-' + room;
+let S = { ...NN.EMPTY }, hist = [];
+try { S = { ...S, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch {}
+const frames = [$('f1'), $('f2')], feed = f => f.contentWindow && f.contentWindow.postMessage({ nn: { ...S, seq: S.seq || 1 } }, '*');
+addEventListener('message', e => { if (e.data && e.data.nnReady) { const f = frames.find(x => x.contentWindow === e.source); if (f) feed(f); } });
+
+const where = id => S.nice.includes(id) ? 'nice' : S.naughty.includes(id) ? 'naughty' : null;
+let flight = 0;
+async function send() {
+  S.seq = Math.max(Date.now(), (S.seq || 0) + 1);
+  try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {}
+  frames.forEach(feed); paint();
+  const my = ++flight, st = $('status'); st.className = ''; st.textContent = 'sending…';
+  try { const j = await NN.publish(room, S); if (my === flight) { st.className = 'ok'; st.textContent = `sent · ${j.sent ?? 0} display${j.sent === 1 ? '' : 's'} connected`; } }
+  catch { if (my === flight) { st.className = 'bad'; st.textContent = 'could not reach the relay, OBS did not update'; } }
+}
+function edit(fn) { hist.push(JSON.stringify({ nice: S.nice, naughty: S.naughty, up: S.up })); if (hist.length > 60) hist.shift(); fn(); send(); }
+function verdict(list) {
+  const id = S.up; if (id == null) return;
+  edit(() => { if (where(id) !== list) { drop(id); S[list] = [...S[list], id]; } S.up = null; S.last = { id, list, t: Date.now() }; });
+}
+const drop = id => { S.nice = S.nice.filter(x => x !== id); S.naughty = S.naughty.filter(x => x !== id); };
+const pick = id => edit(() => { S.up = S.up === id ? null : id; });
+const move = (id, to) => edit(() => { drop(id); if (to) S[to] = [...S[to], id]; });
+
+function paint() {
+  const u = S.up;
+  $('up').innerHTML = (u == null ? '<div class="nm">Pick a team<small>It hangs on the graphic as a gift tag until you make the call</small></div>'
+    : `<img src="${NN.logo(u)}" alt=""><div class="nm">${NN.T[u]}<small>${where(u) ? 'already on the ' + where(u) + ' list' : 'on the tag now'}</small></div>`) +
+    `<button class="v naughty" data-v="naughty" ${u == null ? 'disabled' : ''}>NAUGHTY<small>← key</small></button><button class="v nice" data-v="nice" ${u == null ? 'disabled' : ''}>NICE<small>→ key</small></button><button data-v="" ${u == null ? 'disabled' : ''}>Take tag off</button>`;
+  $('teams').innerHTML = NN.TEAMS.map(([d, l]) => `<div><h3>${d}</h3>${l.map(([id, n]) => { const w = where(id); return `<button class="t ${w || ''} ${id === u ? 'cur' : ''}" data-id="${id}"><img src="${NN.logo(id)}" alt=""><span>${n}</span>${w ? `<em>${w}</em>` : ''}</button>`; }).join('')}</div>`).join('');
+  $('lists').innerHTML = ['nice', 'naughty'].map(k => `<div><h3 style="color:var(--${k === 'nice' ? 'green' : 'red'})">${k} (${S[k].length})</h3>${S[k].map(id => `<div class="li"><span>${NN.T[id]}</span><button data-mv="${id}" data-to="${k === 'nice' ? 'naughty' : 'nice'}">to ${k === 'nice' ? 'naughty' : 'nice'}</button><button data-mv="${id}" data-to="" aria-label="Remove ${NN.T[id]}">✕</button></div>`).join('') || '<div class="none">Nobody yet</div>'}</div>`).join('');
+  for (const [b, k, n] of [['bShow', 'show', 'graphic'], ['bTick', 'ticker', 'ticker']]) { $(b).setAttribute('aria-pressed', !!S[k]); $(b).textContent = (S[k] ? 'Hide ' : 'Show ') + n; }
+  $('bUndo').disabled = !hist.length; $('speed').value = S.speed; $('spv').textContent = S.speed; $('full').checked = S.full; $('nudge').value = S.nudge;
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.id) pick(+b.dataset.id);
+  else if ('v' in b.dataset) b.dataset.v ? verdict(b.dataset.v) : edit(() => { S.up = null; });
+  else if (b.dataset.mv) move(+b.dataset.mv, b.dataset.to);
+  else if (b.dataset.copy) { const i = $(b.dataset.copy); i.select(); (navigator.clipboard ? navigator.clipboard.writeText(i.value) : Promise.reject()).catch(() => document.execCommand('copy')); b.textContent = 'Copied'; setTimeout(() => b.textContent = 'Copy', 1200); }
+});
+$('bShow').onclick = () => { S.show = !S.show; send(); };
+$('bTick').onclick = () => { S.ticker = !S.ticker; send(); };
+$('bUndo').onclick = () => { if (hist.length) { Object.assign(S, JSON.parse(hist.pop())); send(); } };
+let arm = 0;
+$('bClear').onclick = () => { if (Date.now() - arm < 3000) { arm = 0; $('bClear').textContent = 'Clear lists'; edit(() => { S.nice = []; S.naughty = []; S.up = null; }); } else { arm = Date.now(); $('bClear').textContent = 'Click again to clear'; setTimeout(() => { $('bClear').textContent = 'Clear lists'; }, 3000); } };
+$('speed').oninput = e => $('spv').textContent = e.target.value;
+$('speed').onchange = e => { S.speed = +e.target.value; send(); };
+$('full').onchange = e => { S.full = e.target.checked; send(); };
+$('nudge').onchange = e => { S.nudge = +e.target.value || 0; send(); };
+addEventListener('keydown', e => {
+  if (/INPUT|SELECT/.test(e.target.tagName) || e.metaKey || e.ctrlKey || e.altKey || e.repeat) return;
+  if (e.key === 'ArrowLeft') { e.preventDefault(); verdict('naughty'); }
+  if (e.key === 'ArrowRight') { e.preventDefault(); verdict('nice'); }
+});
+for (const [i, f] of [['u1', 'graphic'], ['u2', 'ticker']]) $(i).value = new URL(`${f}.html?room=${encodeURIComponent(room)}`, location.href).href;
+paint();
+// pick up where another computer left off
+NN.fetchRoom(room).then(r => { if (r && r.seq > (S.seq || 0)) { S = { ...NN.EMPTY, ...r }; paint(); frames.forEach(feed); } }).catch(() => {});
+</script>
+</body>
+</html>

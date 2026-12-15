@@ -1,0 +1,85 @@
+html,body{margin:0;height:100%}
+body.air{background:transparent;overflow:hidden}
+body.bg{background:#5b6a72}
+#fit{position:fixed;inset:0;overflow:hidden}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;overflow:hidden}
+#stage *{box-sizing:border-box}
+
+/* ── sweater */
+.nn-panel{position:absolute;width:528px;height:1004px;overflow:hidden;transition:transform .75s cubic-bezier(.22,.9,.3,1),visibility 0s}
+.nn-panel.off{transform:translateX(540px);visibility:hidden;transition:transform .5s cubic-bezier(.6,0,.9,.4),visibility 0s .5s}
+.knit,.knit canvas{position:absolute;left:0;top:0;display:block}
+.lights{position:absolute;left:0;top:212px;width:528px;height:54px;z-index:3;filter:drop-shadow(0 3px 2px rgba(30,5,5,.45))}
+.bulb{animation:tw 3.600s steps(1) infinite}.b1{animation-delay:-1.200s}.b2{animation-delay:-2.400s}
+@keyframes tw{0%{filter:brightness(1.250) saturate(1.100)}34%{filter:brightness(.62)}67%{filter:brightness(1.250) saturate(1.100)}}
+
+.paper{position:absolute;top:262px;width:248px;transition:height .55s cubic-bezier(.3,0,.2,1);color:#2b2522}
+.paper.nice{left:12px;transform:rotate(-.5deg);transform-origin:50% 0}
+.paper.naughty{left:268px;transform:rotate(.6deg);transform-origin:50% 0}
+.sheet{position:absolute;inset:0;background:#f6edd9;filter:url(#edge) drop-shadow(0 5px 5px rgba(30,5,5,.5))}
+.sheet::after{content:'';position:absolute;inset:66px 0 0;background:repeating-linear-gradient(transparent 0 calc(var(--rh) - 1.500px),rgba(70,110,140,.28) calc(var(--rh) - 1.500px) var(--rh))}
+.btn4{position:absolute;width:24px;height:24px;top:5px;left:112px;z-index:2}
+.paper h2{position:absolute;left:0;right:0;top:33px;margin:0;text-align:center;font:400 29px/1 'Alfa Slab One',Rockwell,serif;letter-spacing:.03em;text-transform:uppercase}
+.nice h2{color:#1f5c3d}.naughty h2{color:#ab2025}
+.rows{position:absolute;left:10px;right:8px;top:66px;bottom:0}
+.row{position:absolute;left:0;right:0;height:var(--rh);display:flex;align-items:center;transition:top .5s,height .5s,opacity .3s}
+.row.gone{opacity:0}
+.row .lg{flex:0 0 46px;height:calc(var(--rh)*.8);display:flex;align-items:center;justify-content:center}
+.row img{max-width:44px;max-height:100%;width:100%;height:100%;object-fit:contain}
+.row b{flex:1;font:400 var(--fs)/1 'Covered By Your Grace','Marker Felt',cursive;padding:.08em 0 0 8px;white-space:nowrap}
+.row .mk{flex:0 0 auto;margin-left:6px;height:min(26px,calc(var(--rh)*.6));width:auto;overflow:visible}
+.row .mk:not(.coal) path{fill:none;stroke:#1f7a48;stroke-width:4.500;stroke-linecap:round;stroke-linejoin:round}
+.row.in .lg{animation:pop .35s var(--d) both cubic-bezier(.3,1.500,.5,1)}
+.row.in b{animation:write .6s calc(var(--d) + .15s) both linear}
+.row.in .mk:not(.coal) path{stroke-dasharray:1 2;animation:ink .22s calc(var(--d) + .85s) both}
+.row.in .mk:not(.coal) path+path{animation-delay:calc(var(--d) + 1.150s)}
+.row.in .coal{animation:plop .4s calc(var(--d) + .85s) both cubic-bezier(.4,0,.6,1)}
+@keyframes pop{from{transform:scale(0)}}
+@keyframes write{from{clip-path:inset(-10% 100% -10% 0)}to{clip-path:inset(-10% -5% -10% 0)}}
+@keyframes ink{from{stroke-dashoffset:1;opacity:0}1%{opacity:1}to{stroke-dashoffset:0}}
+@keyframes plop{0%{transform:translateY(-40px) rotate(-40deg);opacity:0}60%{transform:none;opacity:1}78%{transform:translateY(-5px) rotate(5deg)}100%{transform:none}}
+
+/* ── gift tag */
+.hang{position:absolute;left:44px;top:0;width:440px;height:900px;z-index:5;transform-origin:50% 0;transform:translateY(-960px)}
+.hang.down{animation:drop .8s cubic-bezier(.3,1.250,.5,1) both,sway 5s .8s ease-in-out infinite}
+.hang.up{animation:lift .4s cubic-bezier(.6,0,.9,.5) both}
+@keyframes drop{from{transform:translateY(-960px) rotate(-3deg)}to{transform:rotate(-1.200deg)}}
+@keyframes lift{from{transform:rotate(-1deg)}to{transform:translateY(-960px) rotate(2deg)}}
+@keyframes sway{0%,100%{transform:rotate(-1.200deg)}50%{transform:rotate(1.200deg)}}
+.twine{position:absolute;left:190px;top:-10px;width:60px;height:302px}
+.tag{position:absolute;left:0;top:244px;width:440px;height:610px;filter:drop-shadow(0 12px 9px rgba(25,5,5,.5))}
+.tagface{position:absolute;inset:0;background:#e3c797;clip-path:polygon(25% 0,75% 0,100% 15%,100% 100%,0 100%,0 15%);color:#2b2522}
+.tagface::before{content:'';position:absolute;inset:13px;background:#b32428;clip-path:polygon(24.500% 0,75.500% 0,100% 15%,100% 100%,0 100%,0 15%)}
+.tagface::after{content:'';position:absolute;inset:17px;background:#f2dfb8;clip-path:polygon(24.500% 0,75.500% 0,100% 15%,100% 100%,0 100%,0 15%)}
+.tagface>*{z-index:1}
+.hole{position:absolute;left:197px;top:30px;width:46px;height:46px;border-radius:50%;background:#7d1519;border:11px solid #b32428}
+.to{position:absolute;left:38px;right:38px;top:104px;height:64px;border-bottom:2px solid rgba(43,37,34,.5);display:flex;align-items:baseline;gap:12px;font:400 58px/64px 'Covered By Your Grace','Marker Felt',cursive;white-space:nowrap}
+.to em{font:400 23px/1 'Alfa Slab One',Rockwell,serif;color:#ab2025}
+.to.from{top:172px;height:46px;font-size:38px;line-height:48px}
+.biglogo{position:absolute;left:70px;right:70px;top:234px;height:270px;display:flex;justify-content:center;align-items:center}
+.biglogo img{width:280px;height:262px;object-fit:contain}
+.boxes{position:absolute;left:38px;right:38px;bottom:38px;display:flex;justify-content:space-between;font:400 29px/36px 'Alfa Slab One',Rockwell,serif}
+.boxes span{display:flex;gap:11px;align-items:center}
+.boxes i{position:relative;width:32px;height:32px;border:4px solid #2b2522;background:#fbf3df}
+.boxes .on i::after{content:'';position:absolute;left:3px;top:-17px;width:17px;height:36px;border:solid #1d3f8a;border-width:0 6px 6px 0;border-radius:3px;transform:rotate(40deg);animation:pop .18s}
+.stamp{position:absolute;left:50%;top:372px;opacity:0;font:400 86px/1 'Alfa Slab One',Rockwell,serif;text-transform:uppercase;padding:12px 20px 14px;border:9px solid;border-radius:10px;white-space:nowrap;transform:translate(-50%,-50%) rotate(-13deg)}
+.stamp.naughty{font-size:74px;color:#b3161c}.stamp.nice{font-size:112px;color:#12633a}
+.stamp.hit{opacity:1;filter:url(#ink);background:rgba(246,237,217,.9);animation:slam .24s cubic-bezier(.6,0,1,.6) both}
+@keyframes slam{from{opacity:0;transform:translate(-50%,-50%) rotate(-5deg) scale(2.300)}to{opacity:1;transform:translate(-50%,-50%) rotate(-13deg)}}
+
+/* ── scarf */
+.nn-tick{position:absolute;left:0;bottom:92px;height:80px;width:1920px;overflow:hidden;transition:width .7s cubic-bezier(.22,.9,.3,1),transform .7s cubic-bezier(.22,.9,.3,1),visibility 0s}
+.nn-tick.off{transform:translateX(-1930px);visibility:hidden;transition:transform .6s cubic-bezier(.6,0,.9,.4),visibility 0s .6s}
+.belt,.piece{position:absolute;left:0;top:0;height:80px;will-change:transform}
+.piece canvas{display:block}
+.patch{position:absolute;left:11px;top:5px;width:70px;height:70px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#fbf4e4,#ecdfc4);box-shadow:0 2px 3px rgba(20,5,5,.6);display:flex;align-items:center;justify-content:center}
+.patch::after{content:'';position:absolute;inset:3px;border-radius:50%;border:2.500px dashed #dda63f}
+.patch img{width:46px;height:46px;object-fit:contain}
+.pin{position:absolute;left:0;top:0;width:236px;height:80px;perspective:500px;filter:drop-shadow(3px 2px 3px rgba(20,5,5,.6))}
+.flip{position:absolute;inset:0;background:#f2dfb8;clip-path:polygon(0 0,91% 0,100% 28%,100% 72%,91% 100%,0 100%);display:flex;align-items:center;justify-content:center;padding-right:36px}
+.flip span{font:400 29px/1 'Alfa Slab One',Rockwell,serif;text-transform:uppercase}
+.flip::before{content:'';position:absolute;inset:6px 14px 6px -4px;border:3px solid;border-radius:3px}
+[data-list=nice] .flip{color:#1f5c3d}[data-list=naughty] .flip{color:#ab2025}
+.flip.turn{animation:turn .38s linear}
+@keyframes turn{50%{transform:rotateX(90deg)}}
+.pin .btn4{left:192px;top:25px}
