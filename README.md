@@ -6,3 +6,6 @@
 - `?room=` must match on all three (default `naughty-nice`). `?bg=1` adds a grey background for checking.
 
 State goes over the Jomboy Cloudflare relay. `knit.js` holds the stitch charts, `nn.js` the graphics and transport.
+
+**Write-ins:** the control page's "Write in your own" box adds any name (plus an optional picture link). Without a picture it gets a holly sprig. Write-ins ride along in the state as `custom`.
+Bump `?v=` on the script and style tags when the files change, so OBS doesn't keep old copies.

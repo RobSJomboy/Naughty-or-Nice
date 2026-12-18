@@ -37,6 +37,11 @@ main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:22px;
 .lists{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:18px}.lists h3{font:400 18px/1 'Alfa Slab One';text-transform:uppercase}
 .li{display:flex;gap:6px;align-items:center;border-bottom:1.5px solid var(--line);padding:3px 0}.li span{flex:1}.li button{padding:2px 8px;border-width:1.5px;font-size:13px}
 .none{color:var(--dim);font-weight:500}
+.own{margin-top:18px;background:var(--card);border:2px dashed var(--line);border-radius:6px;padding:12px}.own h3{margin:0 0 8px;font-size:14px;color:var(--dim)}
+.ownrow{display:flex;gap:8px;flex-wrap:wrap}.ownrow input{flex:2 1 200px;padding:8px;border:1.5px solid var(--line);border-radius:4px;background:#fff}.ownrow input+input{flex:1 1 150px}
+.ownlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:6px;margin-top:10px}.ownlist:empty{display:none}
+.ow{display:flex;gap:4px}.ow .t{margin:0;flex:1;min-width:0}.ow .t span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ow .x{padding:2px 9px;border-width:1.5px}
+.t svg.holly{width:28px;height:24px;flex:0 0 28px}
 </style>
 </head>
 <body>
@@ -45,6 +50,10 @@ main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:22px;
 <main>
   <section>
     <div class="up" id="up"></div>
+    <form class="own" id="own"><h3>Write in your own</h3>
+      <div class="ownrow"><input id="ownName" maxlength="40" placeholder="Rob Manfred, the pitch clock, Jake's fantasy team…" aria-label="Name to write in" required>
+      <input id="ownPic" type="url" placeholder="Picture link (optional)" aria-label="Picture link, optional"><button>Add</button></div>
+      <div class="ownlist" id="ownList"></div></form>
     <div class="teams" id="teams"></div>
   </section>
   <section>
@@ -59,7 +68,7 @@ main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:22px;
     <div class="lists" id="lists"></div>
   </section>
 </main>
-<script src="knit.js"></script><script src="nn.js"></script>
+<script src="knit.js?v=2"></script><script src="nn.js?v=2"></script>
 <script>
 const $ = id => document.getElementById(id), q = new URLSearchParams(location.search), room = q.get('room') || NN.ROOM, KEY = 'nn-state-' + room;
 let S = { ...NN.EMPTY }, hist = [];
@@ -77,32 +86,42 @@ async function send() {
   try { const j = await NN.publish(room, S); if (my === flight) { st.className = 'ok'; st.textContent = `sent · ${j.sent ?? 0} display${j.sent === 1 ? '' : 's'} connected`; } }
   catch { if (my === flight) { st.className = 'bad'; st.textContent = 'could not reach the relay, OBS did not update'; } }
 }
-function edit(fn) { hist.push(JSON.stringify({ nice: S.nice, naughty: S.naughty, up: S.up })); if (hist.length > 60) hist.shift(); fn(); send(); }
+function edit(fn) { hist.push(JSON.stringify({ custom: S.custom, nice: S.nice, naughty: S.naughty, up: S.up })); if (hist.length > 60) hist.shift(); fn(); send(); }
 function verdict(list) {
   const id = S.up; if (id == null) return;
   edit(() => { if (where(id) !== list) { drop(id); S[list] = [...S[list], id]; } S.up = null; S.last = { id, list, t: Date.now() }; });
 }
 const drop = id => { S.nice = S.nice.filter(x => x !== id); S.naughty = S.naughty.filter(x => x !== id); };
+const idOf = v => /^\d+$/.test(v) ? +v : v, art = id => NN.picOf(id, S) ? `<img src="${NN.esc(NN.picOf(id, S))}" alt="" onerror="this.outerHTML=NN.HOLLY">` : NN.HOLLY, nm = id => NN.esc(NN.nameOf(id, S));
 const pick = id => edit(() => { S.up = S.up === id ? null : id; });
 const move = (id, to) => edit(() => { drop(id); if (to) S[to] = [...S[to], id]; });
 
 function paint() {
   const u = S.up;
   $('up').innerHTML = (u == null ? '<div class="nm">Pick a team<small>It hangs on the graphic as a gift tag until you make the call</small></div>'
-    : `<img src="${NN.logo(u)}" alt=""><div class="nm">${NN.T[u]}<small>${where(u) ? 'already on the ' + where(u) + ' list' : 'on the tag now'}</small></div>`) +
+    : `${art(u)}<div class="nm">${nm(u)}<small>${where(u) ? 'already on the ' + where(u) + ' list' : 'on the tag now'}</small></div>`) +
     `<button class="v naughty" data-v="naughty" ${u == null ? 'disabled' : ''}>NAUGHTY<small>← key</small></button><button class="v nice" data-v="nice" ${u == null ? 'disabled' : ''}>NICE<small>→ key</small></button><button data-v="" ${u == null ? 'disabled' : ''}>Take tag off</button>`;
   $('teams').innerHTML = NN.TEAMS.map(([d, l]) => `<div><h3>${d}</h3>${l.map(([id, n]) => { const w = where(id); return `<button class="t ${w || ''} ${id === u ? 'cur' : ''}" data-id="${id}"><img src="${NN.logo(id)}" alt=""><span>${n}</span>${w ? `<em>${w}</em>` : ''}</button>`; }).join('')}</div>`).join('');
-  $('lists').innerHTML = ['nice', 'naughty'].map(k => `<div><h3 style="color:var(--${k === 'nice' ? 'green' : 'red'})">${k} (${S[k].length})</h3>${S[k].map(id => `<div class="li"><span>${NN.T[id]}</span><button data-mv="${id}" data-to="${k === 'nice' ? 'naughty' : 'nice'}">to ${k === 'nice' ? 'naughty' : 'nice'}</button><button data-mv="${id}" data-to="" aria-label="Remove ${NN.T[id]}">✕</button></div>`).join('') || '<div class="none">Nobody yet</div>'}</div>`).join('');
+  const tb = id => { const w = where(id); return `<button class="t ${w || ''} ${id === u ? 'cur' : ''}" data-id="${id}">${art(id)}<span>${nm(id)}</span>${w ? `<em>${w}</em>` : ''}</button>`; };
+  $('ownList').innerHTML = Object.keys(S.custom || {}).map(id => `<div class="ow">${tb(id)}<button type="button" class="x" data-del="${id}" aria-label="Delete ${nm(id)}">✕</button></div>`).join('');
+  $('lists').innerHTML = ['nice', 'naughty'].map(k => `<div><h3 style="color:var(--${k === 'nice' ? 'green' : 'red'})">${k} (${S[k].length})</h3>${S[k].map(id => `<div class="li"><span>${nm(id)}</span><button data-mv="${id}" data-to="${k === 'nice' ? 'naughty' : 'nice'}">to ${k === 'nice' ? 'naughty' : 'nice'}</button><button data-mv="${id}" data-to="" aria-label="Remove ${nm(id)}">✕</button></div>`).join('') || '<div class="none">Nobody yet</div>'}</div>`).join('');
   for (const [b, k, n] of [['bShow', 'show', 'graphic'], ['bTick', 'ticker', 'ticker']]) { $(b).setAttribute('aria-pressed', !!S[k]); $(b).textContent = (S[k] ? 'Hide ' : 'Show ') + n; }
   $('bUndo').disabled = !hist.length; $('speed').value = S.speed; $('spv').textContent = S.speed; $('full').checked = S.full; $('nudge').value = S.nudge;
 }
 document.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
-  if (b.dataset.id) pick(+b.dataset.id);
+  if (b.dataset.id) pick(idOf(b.dataset.id));
+  else if (b.dataset.del) { const id = b.dataset.del; edit(() => { drop(id); if (S.up === id) S.up = null; S.custom = { ...S.custom }; delete S.custom[id]; }); }
   else if ('v' in b.dataset) b.dataset.v ? verdict(b.dataset.v) : edit(() => { S.up = null; });
-  else if (b.dataset.mv) move(+b.dataset.mv, b.dataset.to);
+  else if (b.dataset.mv) move(idOf(b.dataset.mv), b.dataset.to);
   else if (b.dataset.copy) { const i = $(b.dataset.copy); i.select(); (navigator.clipboard ? navigator.clipboard.writeText(i.value) : Promise.reject()).catch(() => document.execCommand('copy')); b.textContent = 'Copied'; setTimeout(() => b.textContent = 'Copy', 1200); }
 });
+$('own').onsubmit = e => {
+  e.preventDefault(); const name = $('ownName').value.trim().replace(/\s+/g, ' '), pic = $('ownPic').value.trim(); if (!name) return;
+  const id = 'w' + Date.now().toString(36);
+  edit(() => { S.custom = { ...S.custom, [id]: { name, pic: /^https?:\/\//.test(pic) ? pic : '' } }; });
+  $('ownName').value = ''; $('ownPic').value = ''; $('ownName').focus();
+};
 $('bShow').onclick = () => { S.show = !S.show; send(); };
 $('bTick').onclick = () => { S.ticker = !S.ticker; send(); };
 $('bUndo').onclick = () => { if (hist.length) { Object.assign(S, JSON.parse(hist.pop())); send(); } };

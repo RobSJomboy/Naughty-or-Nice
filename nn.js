@@ -15,9 +15,25 @@ const NN = (() => {
   ];
   const T = {}; TEAMS.forEach(([, l]) => l.forEach(([id, n]) => T[id] = n));
   const logo = id => `https://www.mlbstatic.com/team-logos/team-cap-on-light/${id}.svg`;
-  const EMPTY = { nice: [], naughty: [], up: null, last: null, show: false, ticker: false, speed: 60, full: false, nudge: 0, seq: 0 };
+  const EMPTY = { custom: {}, nice: [], naughty: [], up: null, last: null, show: false, ticker: false, speed: 60, full: false, nudge: 0, seq: 0 };
   const $el = (cls, html = '', tag = 'div') => { const d = document.createElement(tag); d.className = cls; d.innerHTML = html; return d; };
-  const img = id => `<img src="${logo(id)}" alt="" onerror="this.replaceWith(document.createTextNode(''))">`;
+  // write-ins live in S.custom {id: {name, pic}}; team ids are numbers, write-in ids are strings
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const nameOf = (id, S) => T[id] ?? S?.custom?.[id]?.name ?? '?';
+  const picOf = (id, S) => T[id] ? logo(id) : (/^https?:\/\//.test(S?.custom?.[id]?.pic || '') ? S.custom[id].pic : '');
+  const HOLLY = `<svg class="holly" viewBox="0 0 60 50"><path d="M30 26C22 14 9 13 2 18c6 1 7 6 5 10 5-2 9 1 9 6 4-5 10-6 14-8Z" fill="#2c7a50"/><path d="M30 26c8-12 21-13 28-8-6 1-7 6-5 10-5-2-9 1-9 6-4-5-10-6-14-8Z" fill="#1f5c3d"/><circle cx="24" cy="31" r="6" fill="#c42a2a"/><circle cx="36" cy="31" r="6" fill="#b32428"/><circle cx="30" cy="39" r="6" fill="#d23a30"/><circle cx="22" cy="29" r="1.800" fill="#fff" opacity=".6"/></svg>`;
+  const img = (id, S) => { const p = picOf(id, S); return p ? `<img src="${esc(p)}" alt="" onerror="this.outerHTML=this.dataset.f" data-f="${esc(HOLLY)}">` : HOLLY; };
+  // shrink a line of type until it fits its box
+  // shrink a line of type until it fits its box; with `wrap`, a long name goes to two (or more) lines first
+  function fit(el, wrap) {
+    el.style.fontSize = ''; el.classList.remove('wrap');
+    const W = el.clientWidth, base = parseFloat(getComputedStyle(el).fontSize); if (!W) return;
+    let f = base; const over = () => el.scrollWidth > W + 1 || (wrap && el.scrollHeight > wrap + 1);
+    if (el.scrollWidth <= W + 1) return;
+    if (wrap && base * W / el.scrollWidth < base * .6) el.classList.add('wrap');
+    while (over() && f > 8) { f *= .94; el.style.fontSize = f + 'px'; }
+  }
+  const refit = els => requestAnimationFrame(() => els.forEach(([el, wrap]) => fit(el, wrap)));
 
   // ── little drawings ────────────────────────────────────────────────────
   const BUTTON = c => `<svg class="btn4" viewBox="0 0 40 40"><circle cx="20" cy="21.5" r="17" fill="rgba(40,10,5,.35)"/><circle cx="20" cy="20" r="17" fill="${c}"/><circle cx="20" cy="20" r="12.5" fill="none" stroke="rgba(0,0,0,.28)" stroke-width="2"/><g fill="rgba(0,0,0,.55)"><circle cx="16" cy="16" r="2.1"/><circle cx="24" cy="16" r="2.1"/><circle cx="16" cy="24" r="2.1"/><circle cx="24" cy="24" r="2.1"/></g><path d="M16 16 24 24M24 16 16 24" stroke="#f3e8d0" stroke-width="2.4" stroke-linecap="round"/></svg>`;
@@ -59,7 +75,7 @@ const NN = (() => {
         for (const [id, el] of M) if (!ids.includes(id)) { M.delete(id); el.classList.add('gone'); setTimeout(() => el.remove(), 350); }
         ids.forEach((id, i) => {
           let el = M.get(id), fresh = !el;
-          if (fresh) { el = $el('row', `<span class="lg">${img(id)}</span><b>${T[id]}</b>${key === 'nice' ? CHECKS : COAL}`); M.set(id, el); box.appendChild(el); }
+          if (fresh) { el = $el('row', `<span class="lg">${img(id, S)}</span><b>${esc(nameOf(id, S))}</b>${key === 'nice' ? CHECKS : COAL}`); M.set(id, el); box.appendChild(el); }
           el.style.top = i * rh + 'px';
           if (how === 'all' || (fresh && how === 'write')) {
             el.classList.remove('in'); el.style.setProperty('--d', (how === 'all' ? .55 + k * .07 : .25) + 's'); void el.offsetWidth; el.classList.add('in');
@@ -67,11 +83,15 @@ const NN = (() => {
           k++;
         });
       }
+      refit([...root.querySelectorAll('.row b')].map(b => [b, rh * .96]));
     }
-    function dropTag(id) {
-      curUp = id; root.querySelector('.who').textContent = T[id]; root.querySelector('.biglogo').innerHTML = img(id);
+    function dropTag(id, S) {
+      curUp = id; const who = root.querySelector('.who'), p = picOf(id, S);
+      who.textContent = nameOf(id, S);
+      root.querySelector('.biglogo').innerHTML = p ? img(id, S) : `<div class="bigname">${esc(nameOf(id, S))}</div>${HOLLY}`;
       stamp.className = 'stamp'; stamp.textContent = ''; hang.querySelectorAll('.boxes span').forEach(s => s.classList.remove('on'));
       hang.classList.remove('up', 'down'); void hang.offsetWidth; hang.classList.add('down');
+      refit([[who], ...[...root.querySelectorAll('.bigname')].map(b => [b, 190])]);
     }
     function liftTag() { if (curUp != null) { curUp = null; hang.classList.remove('down'); hang.classList.add('up'); } }
     const wait = ms => new Promise(r => setTimeout(r, ms));
@@ -94,7 +114,7 @@ const NN = (() => {
             if (S.up == null) liftTag();
             drawLists(S, arriving ? 'all' : on && !first ? 'write' : 'none');
           }
-          if (S.up != null && S.up !== curUp) { if (curUp != null) { liftTag(); await wait(380); } else if (arriving) await wait(650); if (on) dropTag(S.up); }
+          if (S.up != null && S.up !== curUp) { if (curUp != null) { liftTag(); await wait(380); } else if (arriving) await wait(650); if (on) dropTag(S.up, S); }
           if (!on) { liftTag(); }
           wasOn = on; first = false;
         }
@@ -116,7 +136,7 @@ const NN = (() => {
       const out = [];
       for (const k of ['nice', 'naughty']) if (S[k].length) {
         out.push({ key: 'h' + k, list: k, make: () => KNIT.scarfHead(k.toUpperCase() + ' LIST', k) });
-        S[k].forEach(id => out.push({ key: k + id, list: k, id, make: () => KNIT.scarfWord(T[id].toUpperCase(), k, { lead: 19 }) }));
+        S[k].forEach(id => { const n = KNIT.clean(nameOf(id, S)); out.push({ key: k + id + '|' + n, list: k, id, make: () => KNIT.scarfWord(n, k, { lead: 19 }) }); });
       }
       if (!out.length) { out.push({ key: 'e1', list: 'nice', make: () => KNIT.scarfHead("WHO'S NICE?", 'nice') }, { key: 'e2', list: 'naughty', make: () => KNIT.scarfHead("WHO'S NAUGHTY?", 'naughty') }); }
       return out;
@@ -124,7 +144,7 @@ const NN = (() => {
     function add() {
       const it = queue[at % queue.length]; at = (at + 1) % queue.length;
       const d = $el('piece'), c = canvasFor(it), w = parseFloat(c.style.width), last = tiles[tiles.length - 1];
-      d.appendChild(c); if (it.id) d.appendChild($el('patch', img(it.id)));
+      d.appendChild(c); if (it.id) d.appendChild($el('patch', img(it.id, S)));
       const x = last ? last.x + last.w : 0; d.style.transform = `translate3d(${x}px,0,0)`; belt.appendChild(d);
       tiles.push({ el: d, x, w, it });
     }
@@ -151,7 +171,7 @@ const NN = (() => {
     }
     function render(n) {
       S = { ...EMPTY, ...n };
-      const s2 = JSON.stringify([S.nice, S.naughty]);
+      const s2 = JSON.stringify([S.nice, S.naughty, [...S.nice, ...S.naughty].map(id => nameOf(id, S) + picOf(id, S))]);
       if (s2 !== sig) {
         sig = s2; const old = tiles.length ? tiles[tiles.length - 1].it.key : null; queue = build();
         // drop what hasn't come on screen yet, then carry on from the last team that has
@@ -208,5 +228,5 @@ const NN = (() => {
       parent.postMessage({ nnReady: 1 }, '*');
     } else subscribe(q.get('room') || ROOM, apply);
   }
-  return { TEAMS, T, logo, EMPTY, ROOM, createGraphic, createTicker, display, fetchRoom, publish, COAL, CHECKS };
+  return { TEAMS, T, logo, nameOf, picOf, esc, HOLLY, EMPTY, ROOM, createGraphic, createTicker, display, fetchRoom, publish, COAL, CHECKS };
 })();
